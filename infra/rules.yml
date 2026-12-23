@@ -1,0 +1,18 @@
+groups:
+  - name: lab
+    rules:
+      - alert: ReviewAPIUnavailable
+        expr: up{job="iam-lab"} == 0
+        for: 30s
+        labels: {severity: critical}
+        annotations: {summary: "Prometheus cannot reach the review API"}
+      - alert: ReviewStorageUnavailable
+        expr: iamlab_storage_ready == 0
+        for: 20s
+        labels: {severity: critical}
+        annotations: {summary: "Check PostgreSQL readiness and connectivity"}
+      - alert: ReviewDenials
+        expr: sum(increase(iamlab_responses_total{code=~"401|403"}[5m])) >= 10
+        for: 15s
+        labels: {severity: warning}
+        annotations: {summary: "Review recent identity or role changes"}

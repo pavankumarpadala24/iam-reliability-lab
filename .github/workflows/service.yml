@@ -1,0 +1,37 @@
+name: Incident service integration
+on:
+  push:
+    branches: [main, 'upgrade/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Initialize disposable local configuration
+        run: |
+          python3 -m ops.setup
+          docker compose config --quiet
+      - name: Start isolated demo
+        run: docker compose up -d --build
+      - name: Verify service identities, monitoring and audit trail
+        run: docker compose run --rm verify
+      - name: Check preservation after service restart
+        run: |
+          docker compose restart api
+          docker compose run --rm verify
+      - name: Run local API tests and model evaluation
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -q -r requirements.txt
+          .venv/bin/python -m unittest ops.checks -v
+          .venv/bin/python -m ops.anomaly
+      - name: Show service states
+        if: failure()
+        run: docker compose ps -a
+      - name: Remove disposable runner resources
+        if: always()
+        run: docker compose down -v

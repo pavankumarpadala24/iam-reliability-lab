@@ -1,0 +1,101 @@
+{
+  "title": "IAM incident review",
+  "uid": "iam-review",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Storage ready",
+      "type": "stat",
+      "gridPos": {
+        "w": 12,
+        "h": 9,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "iamlab_storage_ready",
+          "legendFormat": "Ready"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Review queue",
+      "type": "stat",
+      "gridPos": {
+        "w": 12,
+        "h": 9,
+        "x": 12,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "iamlab_cases",
+          "legendFormat": "{{state}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "API responses",
+      "type": "timeseries",
+      "gridPos": {
+        "w": 12,
+        "h": 9,
+        "x": 0,
+        "y": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "iamlab_responses_total",
+          "legendFormat": "HTTP {{code}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Review service availability",
+      "type": "timeseries",
+      "gridPos": {
+        "w": 12,
+        "h": 9,
+        "x": 12,
+        "y": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"iam-lab\"}",
+          "legendFormat": "API"
+        }
+      ]
+    }
+  ]
+}

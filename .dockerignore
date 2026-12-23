@@ -1,0 +1,7 @@
+*
+!Dockerfile
+!requirements.txt
+!ops
+!ops/*.py
+!monitor.py
+ops/__pycache__
