@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IAM reliability lab / incident review</title>
+<style>
+*{box-sizing:border-box}body{background:#edf2f4;color:#122c3e;font:16px/1.45 system-ui,sans-serif;margin:0}
+main{width:min(100% - 32px,980px);margin:30px auto}header{background:#102c42;color:white;padding:28px 32px;border-radius:15px}
+h1{font-size:clamp(1.7rem,5vw,2.7rem);letter-spacing:-.04em;margin:7px 0 10px;line-height:1.1}
+header p{color:#c9dae4;margin:0}label,.label{font-size:12px;font-weight:700;letter-spacing:.15em;color:#80dfce;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:17px 0}
+.grid>div,.panel,details{background:white;border:1px solid #dbe3e7;border-radius:12px;padding:18px 22px}
+.grid b{font:700 31px/1.25 system-ui;display:block;color:#006865}.grid>div{color:#426074;font-size:14px}
+h2{font-size:21px;letter-spacing:-.02em;margin:23px 0 10px}h3{font-size:15px;margin:0}
+svg{display:block;width:100%;overflow:visible}.axis,.legend,summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.axis,small,.legend,footer{font-size:13px;color:#506475}.axis{margin-bottom:14px}
+.legend{border-top:1px solid #e1e9ed;padding-top:12px;flex-wrap:wrap}.warm{color:#a84316}
+details{margin-bottom:7px;padding:0}summary{padding:16px 20px;cursor:pointer;flex-wrap:wrap}summary span{color:#006865;font:600 14px monospace}
+summary b{flex:1;min-width:145px}summary:after{content:'+';font-weight:bold;font-size:19px}details[open] summary:after{content:'−'}
+section{padding:16px 20px;border-top:1px solid #dce5eb;color:#334e61}
+footer{padding:14px 0 22px}.dr{border-left:5px solid #007a76}.dr p{margin:7px 0}.dr strong{color:#006865}
+@media(max-width:640px){.grid{grid-template-columns:1fr;gap:6px}.grid>div{display:flex;align-items:center;gap:14px;padding:9px 15px}.grid b{font-size:22px}.panel,header{padding:17px}summary small{width:80%}main{margin-top:14px}}
+</style>
+<main><header><div class="label">IAM reliability lab &nbsp; / &nbsp; Synthetic exercise</div>
+<h1>Identity service incident review</h1><p>120 simulated minutes &nbsp; · &nbsp; 100 login attempts per minute &nbsp; · &nbsp; Local SQLite restore</p></header>
+<div class="grid"><div><b>{{signals}}</b>Abnormal signal observations</div><div><b>{{tickets}}</b>Correlated incidents</div><div><b>{{revocations}} / {{revocations}}</b>Revocations preserved</div></div>
+<div class="panel"><h3>Failed logins &nbsp; <small>0–100%</small></h3>{{fail}}
+<div class="axis"><span>0 min</span><span>30</span><span>60</span><span>90</span><span>119</span></div>
+<h3>Login latency at the 95th percentile &nbsp; <small>0–2,000 ms</small></h3>{{delay}}
+<div class="axis"><span>0 min</span><span>30</span><span>60</span><span>90</span><span>119</span></div>
+<div class="legend"><span>Shaded area covers the first 20 baseline samples</span><span class="warm">Dashed lines show alert thresholds</span></div></div>
+<h2>Incident timeline</h2><p>Expand each ticket for its signals, response plan and recovery window.</p>{{incidents}}
+<h2>Disaster recovery drill</h2><div class="panel dr">
+<strong>{{incident}} &nbsp; / &nbsp; Integrity check passed</strong>
+<p>Restored {{grants}} synthetic access records and replayed {{revocations}} revocations. The comparison found {{differences}} differences. All revoked identities were denied access and an active control identity retained access.</p>
+<p>The local restore and verification took <b>{{elapsed_ms}} ms</b> in this run. This excludes detection, operator response and network failover.</p></div>
+<footer>All telemetry is synthetic. The database restore runs independently on local files. No live identity provider or cloud account is connected.</footer></main></html>

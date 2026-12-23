@@ -1,0 +1,90 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Optional IAMLab demo alarms. No actions or log ingestion.",
+  "Resources": {
+    "LoginFailurePctAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "MetricName": "LoginFailurePct",
+        "Namespace": "IAMLab",
+        "Statistic": "Average",
+        "Period": 60,
+        "EvaluationPeriods": 2,
+        "DatapointsToAlarm": 2,
+        "Threshold": 10,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "Dimensions": [
+          {
+            "Name": "Service",
+            "Value": "demo-directory"
+          }
+        ],
+        "ActionsEnabled": false,
+        "TreatMissingData": "missing"
+      }
+    },
+    "LoginP95MsAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "MetricName": "LoginP95Ms",
+        "Namespace": "IAMLab",
+        "Statistic": "Average",
+        "Period": 60,
+        "EvaluationPeriods": 2,
+        "DatapointsToAlarm": 2,
+        "Threshold": 400,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "Dimensions": [
+          {
+            "Name": "Service",
+            "Value": "demo-directory"
+          }
+        ],
+        "ActionsEnabled": false,
+        "TreatMissingData": "missing"
+      }
+    },
+    "DirectoryReadyAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "MetricName": "DirectoryReady",
+        "Namespace": "IAMLab",
+        "Statistic": "Average",
+        "Period": 60,
+        "EvaluationPeriods": 1,
+        "DatapointsToAlarm": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "LessThanThreshold",
+        "Dimensions": [
+          {
+            "Name": "Service",
+            "Value": "demo-directory"
+          }
+        ],
+        "ActionsEnabled": false,
+        "TreatMissingData": "missing"
+      }
+    },
+    "CertificateDaysAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "MetricName": "CertificateDays",
+        "Namespace": "IAMLab",
+        "Statistic": "Average",
+        "Period": 60,
+        "EvaluationPeriods": 2,
+        "DatapointsToAlarm": 2,
+        "Threshold": 14,
+        "ComparisonOperator": "LessThanOrEqualToThreshold",
+        "Dimensions": [
+          {
+            "Name": "Service",
+            "Value": "demo-directory"
+          }
+        ],
+        "ActionsEnabled": false,
+        "TreatMissingData": "missing"
+      }
+    }
+  }
+}

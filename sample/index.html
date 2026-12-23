@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IAM reliability lab / incident review</title>
+<style>
+*{box-sizing:border-box}body{background:#edf2f4;color:#122c3e;font:16px/1.45 system-ui,sans-serif;margin:0}
+main{width:min(100% - 32px,980px);margin:30px auto}header{background:#102c42;color:white;padding:28px 32px;border-radius:15px}
+h1{font-size:clamp(1.7rem,5vw,2.7rem);letter-spacing:-.04em;margin:7px 0 10px;line-height:1.1}
+header p{color:#c9dae4;margin:0}label,.label{font-size:12px;font-weight:700;letter-spacing:.15em;color:#80dfce;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:17px 0}
+.grid>div,.panel,details{background:white;border:1px solid #dbe3e7;border-radius:12px;padding:18px 22px}
+.grid b{font:700 31px/1.25 system-ui;display:block;color:#006865}.grid>div{color:#426074;font-size:14px}
+h2{font-size:21px;letter-spacing:-.02em;margin:23px 0 10px}h3{font-size:15px;margin:0}
+svg{display:block;width:100%;overflow:visible}.axis,.legend,summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.axis,small,.legend,footer{font-size:13px;color:#506475}.axis{margin-bottom:14px}
+.legend{border-top:1px solid #e1e9ed;padding-top:12px;flex-wrap:wrap}.warm{color:#a84316}
+details{margin-bottom:7px;padding:0}summary{padding:16px 20px;cursor:pointer;flex-wrap:wrap}summary span{color:#006865;font:600 14px monospace}
+summary b{flex:1;min-width:145px}summary:after{content:'+';font-weight:bold;font-size:19px}details[open] summary:after{content:'−'}
+section{padding:16px 20px;border-top:1px solid #dce5eb;color:#334e61}
+footer{padding:14px 0 22px}.dr{border-left:5px solid #007a76}.dr p{margin:7px 0}.dr strong{color:#006865}
+@media(max-width:640px){.grid{grid-template-columns:1fr;gap:6px}.grid>div{display:flex;align-items:center;gap:14px;padding:9px 15px}.grid b{font-size:22px}.panel,header{padding:17px}summary small{width:80%}main{margin-top:14px}}
+</style>
+<main><header><div class="label">IAM reliability lab &nbsp; / &nbsp; Synthetic exercise</div>
+<h1>Identity service incident review</h1><p>120 simulated minutes &nbsp; · &nbsp; 100 login attempts per minute &nbsp; · &nbsp; Local SQLite restore</p></header>
+<div class="grid"><div><b>56</b>Abnormal signal observations</div><div><b>4</b>Correlated incidents</div><div><b>25 / 25</b>Revocations preserved</div></div>
+<div class="panel"><h3>Failed logins &nbsp; <small>0–100%</small></h3><svg viewBox="0 0 952 128" role="img" aria-label="failed over 120 minutes">
+    <rect width="160" height="121" fill="#e7eef3"/>
+    <path d="M0 116H952 M0 63H952 M0 11H952" stroke="#d3dfe6" fill="none"/>
+    <path d="M0 105.5H952" stroke="#b94e25" stroke-dasharray="6 5"/>
+    <polyline points="0,116.00 8,113.90 16,114.95 24,116.00 32,116.00 40,114.95 48,116.00 56,112.85 64,113.90 72,114.95 80,113.90 88,114.95 96,116.00 104,116.00 112,113.90 120,112.85 128,112.85 136,113.90 144,113.90 152,116.00 160,114.95 168,116.00 176,116.00 184,112.85 192,84.50 200,88.70 208,83.45 216,82.40 224,89.75 232,80.30 240,84.50 248,75.05 256,112.85 264,112.85 272,114.95 280,113.90 288,112.85 296,112.85 304,114.95 312,116.00 320,116.00 328,114.95 336,112.85 344,112.85 352,112.85 360,116.00 368,116.00 376,113.90 384,114.95 392,114.95 400,114.95 408,116.00 416,116.00 424,114.95 432,116.00 440,114.95 448,112.85 456,114.95 464,112.85 472,114.95 480,112.85 488,113.90 496,112.85 504,114.95 512,116.00 520,114.95 528,116.00 536,116.00 544,116.00 552,116.00 560,113.90 568,114.95 576,112.85 584,112.85 592,114.95 600,112.85 608,112.85 616,116.00 624,116.00 632,113.90 640,114.95 648,112.85 656,114.95 664,114.95 672,112.85 680,116.00 688,116.00 696,114.95 704,112.85 712,112.85 720,114.95 728,112.85 736,11.00 744,11.00 752,11.00 760,11.00 768,11.00 776,11.00 784,11.00 792,11.00 800,116.00 808,114.95 816,114.95 824,116.00 832,112.85 840,113.90 848,114.95 856,113.90 864,112.85 872,113.90 880,116.00 888,116.00 896,114.95 904,114.95 912,116.00 920,113.90 928,112.85 936,113.90 944,116.00 952,113.90" fill="none" stroke="#006d70" stroke-width="3" stroke-linejoin="round"/>
+    </svg>
+<div class="axis"><span>0 min</span><span>30</span><span>60</span><span>90</span><span>119</span></div>
+<h3>Login latency at the 95th percentile &nbsp; <small>0–2,000 ms</small></h3><svg viewBox="0 0 952 128" role="img" aria-label="latency over 120 minutes">
+    <rect width="160" height="121" fill="#e7eef3"/>
+    <path d="M0 116H952 M0 63H952 M0 11H952" stroke="#d3dfe6" fill="none"/>
+    <path d="M0 95.0H952" stroke="#b94e25" stroke-dasharray="6 5"/>
+    <polyline points="0,110.17 8,109.44 16,107.76 24,108.28 32,110.17 40,109.49 48,108.39 56,109.49 64,107.55 72,107.91 80,109.33 88,107.70 96,109.96 104,109.07 112,107.55 120,108.44 128,109.96 136,107.44 144,108.33 152,110.12 160,107.65 168,107.39 176,108.97 184,108.12 192,109.02 200,107.91 208,108.44 216,108.70 224,107.97 232,107.50 240,109.33 248,109.54 256,107.28 264,109.75 272,109.44 280,107.76 288,107.23 296,109.02 304,108.55 312,107.70 320,109.75 328,107.60 336,108.23 344,108.97 352,108.49 360,107.97 368,72.63 376,68.12 384,72.74 392,71.80 400,75.47 408,66.65 416,71.53 424,77.67 432,77.94 440,109.81 448,107.08 456,109.39 464,109.54 472,107.86 480,108.02 488,108.75 496,109.86 504,110.02 512,108.28 520,108.28 528,110.02 536,109.49 544,107.34 552,108.55 560,108.02 568,108.44 576,109.44 584,107.55 592,109.91 600,109.07 608,108.70 616,107.97 624,110.07 632,107.55 640,109.59 648,109.81 656,109.33 664,107.34 672,107.55 680,110.07 688,109.96 696,109.70 704,108.65 712,107.23 720,108.97 728,109.39 736,11.00 744,11.00 752,11.00 760,11.00 768,11.00 776,11.00 784,11.00 792,11.00 800,108.23 808,108.91 816,108.28 824,108.18 832,108.02 840,107.13 848,108.02 856,109.44 864,109.81 872,108.70 880,110.22 888,110.02 896,108.55 904,107.13 912,107.28 920,109.28 928,107.44 936,108.18 944,108.02 952,107.13" fill="none" stroke="#006d70" stroke-width="3" stroke-linejoin="round"/>
+    </svg>
+<div class="axis"><span>0 min</span><span>30</span><span>60</span><span>90</span><span>119</span></div>
+<div class="legend"><span>Shaded area covers the first 20 baseline samples</span><span class="warm">Dashed lines show alert thresholds</span></div></div>
+<h2>Incident timeline</h2><p>Expand each ticket for its signals, response plan and recovery window.</p><details><summary><span>INC-001 &nbsp; P2</span>
+        <b>Login failures</b><small>Minute 25 → 33</small></summary>
+        <section><strong>Signals</strong> &nbsp; failure rate<br>
+        At minute 25, 26 of 100 logins failed. P95 latency was 154 ms,
+        directory readiness was 1 and the certificate had 60 days left.
+        <p><strong>Runbook</strong> &nbsp; Compare denial codes and recent policy changes. Check a known-good test identity. Never relax access rules to clear an alert.</p>
+        First abnormal sample at minute 24. Last abnormal sample at minute 31.
+        Status &nbsp; <strong>resolved</strong>.</section></details><details><summary><span>INC-002 &nbsp; P2</span>
+        <b>Directory latency</b><small>Minute 47 → 56</small></summary>
+        <section><strong>Signals</strong> &nbsp; high latency / slow directory lookup<br>
+        At minute 47, 2 of 100 logins failed. P95 latency was 912 ms,
+        directory readiness was 1 and the certificate had 60 days left.
+        <p><strong>Runbook</strong> &nbsp; Compare directory latency with end-to-end latency. Check queue depth and connection pool saturation before considering a rollback.</p>
+        First abnormal sample at minute 46. Last abnormal sample at minute 54.
+        Status &nbsp; <strong>resolved</strong>.</section></details><details><summary><span>INC-003 &nbsp; P3</span>
+        <b>Certificate expiry</b><small>Minute 69 → 75</small></summary>
+        <section><strong>Signals</strong> &nbsp; renewal due<br>
+        At minute 69, 0 of 100 logins failed. P95 latency was 142 ms,
+        directory readiness was 1 and the certificate had 5 days left.
+        <p><strong>Runbook</strong> &nbsp; Identify the owner and stage a replacement. Verify trust and expiry with the test client before retiring the old certificate.</p>
+        First abnormal sample at minute 68. Last abnormal sample at minute 73.
+        Status &nbsp; <strong>resolved</strong>.</section></details><details><summary><span>INC-004 &nbsp; P1</span>
+        <b>Directory outage</b><small>Minute 92 → 101</small></summary>
+        <section><strong>Signals</strong> &nbsp; readiness failed / failure rate / high latency<br>
+        At minute 92, 100 of 100 logins failed. P95 latency was 2000 ms,
+        directory readiness was 0 and the certificate had 60 days left.
+        <p><strong>Runbook</strong> &nbsp; Stop writes, notify the incident lead and verify the snapshot. Replay revocations on a standby. Require integrity and access checks before reopening.</p>
+        First abnormal sample at minute 92. Last abnormal sample at minute 99.
+        Status &nbsp; <strong>resolved</strong>.</section></details>
+<h2>Disaster recovery drill</h2><div class="panel dr">
+<strong>INC-004 &nbsp; / &nbsp; Integrity check passed</strong>
+<p>Restored 1000 synthetic access records and replayed 25 revocations. The comparison found 0 differences. All revoked identities were denied access and an active control identity retained access.</p>
+<p>The local restore and verification took <b>114.38 ms</b> in this run. This excludes detection, operator response and network failover.</p></div>
+<footer>All telemetry is synthetic. The database restore runs independently on local files. No live identity provider or cloud account is connected.</footer></main></html>
