@@ -23,6 +23,8 @@ jobs:
         run: |
           docker compose restart api
           docker compose run --rm verify
+      - name: Restore a PostgreSQL snapshot into a fresh database and compare all rows
+        run: docker compose exec -T db sh < ops/restore.sh
       - name: Run local API tests and model evaluation
         run: |
           python3 -m venv .venv

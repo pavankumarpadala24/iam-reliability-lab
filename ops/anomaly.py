@@ -6,7 +6,7 @@ from monitor import generate
 
 
 def features(s):
-    # Four risk flags are omitted. Use observed login and directory signals only.
+    # Omit the synthetic clock and incident labels from the feature vector.
     return [s.failed, s.latency, s.directory_ms, s.cert_days, s.ready]
 
 

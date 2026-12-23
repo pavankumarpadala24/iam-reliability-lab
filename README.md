@@ -4,7 +4,13 @@
 
 This local Python project combines a synthetic identity service monitor with a SQLite recovery exercise. The dashboard shows how a service outage can trigger several alerts at once. The restore drill checks that recovery preserves authorization decisions, including changes made after the backup.
 
-## Run the lab
+## Run the incident review service
+
+[Open the dashboard](https://pavankumarpadala24.github.io/iam-reliability-lab/) for a static walkthrough. [Follow the service guide](SERVICE.md) to run the authenticated API and live monitoring locally.
+
+The optional Docker Compose stack connects a FastAPI review queue to Keycloak, PostgreSQL, Prometheus and Grafana. The integration check exercises separate service identities, verifies audit history after restart and checks that Prometheus can scrape the API. A separate drill restores a PostgreSQL dump into an isolated database and compares the records.
+
+## Run the offline lab
 
 Use Python 3.10 or later with SQLite. The lab uses only the standard library. It needs no account, credentials, packages or network connection.
 

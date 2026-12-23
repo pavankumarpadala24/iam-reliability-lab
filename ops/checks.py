@@ -81,3 +81,19 @@ class ReviewTests(unittest.TestCase):
     def test_token_configuration(self):
         with self.assertRaises(ValueError):
             local_verifier(dict.fromkeys(self.tokens,"x"*32))
+
+    def test_runbook_requires_identity(self):
+        self.assertEqual(self.api.post("/triage",json={"description":"certificate expiry"}).status_code,401)
+
+    def test_cited_runbooks(self):
+        for topic in ["Login failures","Directory latency","Certificate expiry","Directory outage"]:
+            result = self.api.post("/triage",headers=self.auth("observer"),
+                                   json={"description":topic}).json()
+            self.assertTrue(result["match"])
+            self.assertIn(topic,result["source"])
+        self.assertEqual(self.db.history(),[])
+
+    def test_abstention(self):
+        response = self.api.post("/triage",headers=self.auth("operator"),
+                                 json={"description":"printer ink levels"}).json()
+        self.assertFalse(response["match"])

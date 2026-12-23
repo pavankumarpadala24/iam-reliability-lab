@@ -12,9 +12,15 @@ from fastapi.responses import HTMLResponse, PlainTextResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from ops.store import Store, Conflict
+from ops.triage import retrieve
+from pydantic import BaseModel, Field
 
 ROLES = {"lab-observer":"viewer", "lab-operator":"operator", "lab-reviewer":"reviewer"}
 bearer = HTTPBearer(auto_error=False)
+
+
+class Observation(BaseModel):
+    description: str = Field(min_length=3, max_length=500)
 
 
 def oidc_verifier(issuer):
@@ -119,6 +125,10 @@ def build(store, verify):
     @app.get("/incidents")
     def incidents(user=Depends(identity)):
         return store.cases()
+
+    @app.post("/triage")
+    def triage(observation: Observation, user=Depends(identity)):
+        return retrieve(observation.description)
 
     @app.get("/audit")
     def audit(user=Depends(identity)):

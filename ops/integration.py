@@ -39,6 +39,10 @@ def run():
         require(client.get(endpoint).status_code==401,"Anonymous read allowed")
         cases = client.get(endpoint,headers=auth["observer"])
         require(cases.status_code==200 and len(cases.json())==4,"Case read failed")
+        runbook = client.post(base+"/triage", headers=auth["observer"],
+                              json={"description":"Directory latency"})
+        require(runbook.status_code==200 and "Directory latency" in runbook.json()["source"],
+                "Unable to retrieve the latency runbook")
         url = endpoint+"/INC-004/"
         def post(role,action):
             return client.post(url+action,headers=auth[role]).status_code
