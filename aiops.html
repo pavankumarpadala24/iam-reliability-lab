@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IAM Reliability Lab · Incident triage</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f7;color:#142f41;font:16px/1.55 system-ui,sans-serif}
+main{width:min(1120px,94%);margin:auto;padding-bottom:36px}
+nav,.row,.heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{padding:18px 0;font-weight:680}a{color:#076667;text-underline-offset:3px}
+header{background:#0c2c3f;color:white;padding:24px 32px;border-radius:14px}
+.eyebrow,.badge{font:bold 12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.105em}
+.eyebrow{color:#87e9d3}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4vw,39px);letter-spacing:-.045em;margin:4px 0}h2{font-size:21px;letter-spacing:-.025em}h3{font-size:16px}
+header p{color:#c6dfe8;max-width:850px}button,input{font:inherit;cursor:pointer}button{background:white;color:#264a5b;border:1px solid #c6d5dc;border-radius:30px;font-weight:600;font-size:14px;padding:8px 16px}
+button:hover,button[aria-pressed=true]{background:#086b68;color:white;border-color:#086b68}
+button:focus-visible,input:focus-visible{outline:3px solid #e59a53;outline-offset:4px}
+#buttons{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+.grid{display:grid;gap:18px;grid-template-columns:0.87fr 1.13fr}section,details{border-radius:14px;background:#fff;border:1px solid #d2dfe4;padding:23px}
+.row{font-size:14px;font-weight:600}output{font-variant-numeric:tabular-nums;color:#096861}
+.control{margin:21px 0}.control:last-child{margin-bottom:0}input{display:block;width:100%;margin:10px 0;accent-color:#086b68}
+#outcome{font-size:15px;margin:12px 0}
+.badge{background:#d5f6ef;color:#025349;padding:5px 10px;border-radius:5px}
+.badge[data-status=review],.badge[data-status=watch]{background:#fff0d7;color:#853906}
+.bar{height:9px;background:#eff3f5;border-radius:20px;overflow:hidden;margin-top:4px}.bar i{height:100%;display:block;background:#9db7c8;border-radius:20px}
+.result:first-child i{background:#078077}.result{margin:9px 0}
+.note,footer{font-size:14px;color:#486374}.note{margin-top:9px}#evidence{border-top:1px solid #d4e1e6;margin-top:18px;padding-top:14px;font-size:15px}
+#actions,details{margin-top:16px}.procedure{padding-left:15px;border-left:3px solid #18867c;margin:15px 0 2px}
+.procedure p{font-size:15px;margin:4px 0}.procedure a{font-size:13px}
+summary{font-weight:700;cursor:pointer}details p{margin-top:12px}footer{padding:18px 0}
+@media(max-width:760px){.grid{grid-template-columns:1fr}header,section,details{padding:18px}button{font-size:13px;padding:7px 11px}nav{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="./">← IAM Reliability Lab</a><a href="https://github.com/pavankumarpadala24/iam-reliability-lab/blob/main/AIOPS.md">Code &amp; evaluation ↗</a></nav>
+<header><div class="eyebrow">AIOps &nbsp; / &nbsp; Synthetic telemetry</div>
+<h1>Which incident needs attention?</h1>
+<p>Choose a scenario or change the readings. A 48-tree random forest ranks possible incidents while independent rules keep alerts visible.</p></header>
+<div id="buttons" role="group" aria-label="Choose a sample"></div>
+<div class="grid"><section><h2>Service readings</h2><p class="note">One simulated minute with 100 login attempts</p><div id="controls"></div></section>
+<section><div class="heading"><h2>Model assessment</h2><span id="decision" class="badge"></span></div>
+<p id="outcome" aria-live="polite"></p><div id="ranking"></div>
+<p class="note">Scores show model preference. They are not calibrated probabilities.</p>
+<div id="evidence"></div>
+</section></div>
+<section id="actions"><h2>Operator review</h2><p id="alerts" class="note"></p><div id="procedures"></div></section>
+<details><summary>How reliable is this model?</summary>
+<p>On 2,000 held-out synthetic observations, the classifier caught 564 of 652 abnormal readings and raised 4 false positives. The rule baseline caught 546 and raised 62 false positives. Binary F1 was 0.925 for the model and 0.867 for the rules.</p>
+<p>The model missed 66 login problems and 22 latency problems. An uncertain prediction, a rule disagreement or multiple alerts trigger human review. The evaluation uses generated examples from the same simulator family as training. <a href="https://github.com/pavankumarpadala24/iam-reliability-lab/blob/main/sample/benchmark.json">View the confusion matrix</a>.</p>
+</details>
+<footer>Inference runs in this browser. No data is submitted, no account is connected and no remediation is executed.</footer>
+<noscript>Enable JavaScript to run the local classifier.</noscript>
+</main>
+<script src="forest.js"></script><script src="inference.js"></script><script src="display.js"></script>
+</body></html>
