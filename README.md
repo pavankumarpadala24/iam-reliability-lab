@@ -4,6 +4,14 @@
 
 This local Python project combines a synthetic identity service monitor with a SQLite recovery exercise. The dashboard shows how a service outage can trigger several alerts at once. The restore drill checks that recovery preserves authorization decisions, including changes made after the backup.
 
+## Explore AI-assisted incident triage
+
+[Try the interactive AIOps demo](https://pavankumarpadala24.github.io/iam-reliability-lab/aiops.html) · [Run the experiment](AIOPS.md) · [Review the confusion matrix](sample/benchmark.json)
+
+Adjust login failures, latency or certificate expiry to see a random forest rank incident hypotheses. Compare its output with the independent rules and inspect the supporting measurements. The service flags conflicting signals for a person to review. It cannot approve a case or change access.
+
+Across 2,000 held-out synthetic observations, binary anomaly F1 was 0.925 for the classifier and 0.867 for the existing rules. The classifier missed 88 abnormal observations. The benchmark describes this simulation only.
+
 ## Run the incident review service
 
 [Open the dashboard](https://pavankumarpadala24.github.io/iam-reliability-lab/) for a static walkthrough. [Follow the service guide](SERVICE.md) to run the authenticated API and live monitoring locally.

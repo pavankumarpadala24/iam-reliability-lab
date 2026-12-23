@@ -29,8 +29,9 @@ jobs:
         run: |
           python3 -m venv .venv
           .venv/bin/pip install -q -r requirements.txt
-          .venv/bin/python -m unittest ops.checks -v
+          .venv/bin/python -m unittest ops.checks ops.check_aiops -v
           .venv/bin/python -m ops.anomaly
+          .venv/bin/python -m ops.benchmark
       - name: Show service states
         if: failure()
         run: docker compose ps -a

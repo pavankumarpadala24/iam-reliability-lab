@@ -2,7 +2,7 @@
   "title": "IAM incident review",
   "uid": "iam-review",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "5s",
   "time": {
     "from": "now-15m",
@@ -94,6 +94,28 @@
           "refId": "A",
           "expr": "up{job=\"iam-lab\"}",
           "legendFormat": "API"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "AIOps assessments by decision since API start",
+      "type": "timeseries",
+      "gridPos": {
+        "w": 24,
+        "h": 8,
+        "x": 0,
+        "y": 18
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "iamlab_aiops_total",
+          "legendFormat": "{{decision}}"
         }
       ]
     }

@@ -43,6 +43,21 @@ def run():
                               json={"description":"Directory latency"})
         require(runbook.status_code==200 and "Directory latency" in runbook.json()["source"],
                 "Unable to retrieve the latency runbook")
+        replay = base+"/aiops/incidents/INC-004"
+        require(client.get(replay).status_code==401,"Anonymous analysis allowed")
+        for i in range(1,5):
+            explanation = client.get(base+f"/aiops/incidents/INC-{i:03}",headers=auth["observer"])
+            require(explanation.is_success and explanation.json()["decision"]=="supported",
+                    "Case analysis failed")
+            if os.getenv("SHOW_ANALYSIS"):
+                report = explanation.json()
+                print(report["case_id"],report["hypothesis"],report["evidence"][0])
+                print(report["procedures"][0]["text"])
+        mixed = client.post(base+"/aiops/analyze",headers=auth["observer"],
+                            json=dict(failed=100,latency=2000,directory_ms=1800,cert_days=5,ready=0))
+        require(mixed.json()["decision"]=="review" and len(mixed.json()["alerts"])==2,
+                "Independent alerts must remain visible")
+        print("AIOps verified four case replays and a conflicting observation")
         url = endpoint+"/INC-004/"
         def post(role,action):
             return client.post(url+action,headers=auth[role]).status_code
@@ -64,6 +79,11 @@ def run():
                               params={"query":"iamlab_storage_ready"}).json()
             return any(r["value"][1]=="1" for r in data["data"]["result"])
         wait_for("Prometheus scrape",scraped)
+        def inference_scraped():
+            data = client.get("http://prometheus:9090/api/v1/query",
+                              params={"query":'iamlab_aiops_total{decision="supported"}'}).json()
+            return any(float(r["value"][1])>=4 for r in data["data"]["result"])
+        wait_for("AIOps counters",inference_scraped)
         wait_for("Grafana dashboard",lambda:client.get(
             "http://grafana:3000/api/dashboards/uid/iam-review").is_success)
         print("Integration checks passed")

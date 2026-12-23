@@ -1,0 +1,83 @@
+{
+  "training": 4000,
+  "evaluation": 2000,
+  "abnormal": 652,
+  "isolation_original_training": {
+    "tp": 547,
+    "fp": 868,
+    "tn": 480,
+    "fn": 105,
+    "precision": 0.3866,
+    "recall": 0.839,
+    "f1": 0.5293
+  },
+  "existing_rules": {
+    "tp": 546,
+    "fp": 62,
+    "tn": 1286,
+    "fn": 106,
+    "precision": 0.898,
+    "recall": 0.8374,
+    "f1": 0.8667
+  },
+  "random_forest": {
+    "tp": 564,
+    "fp": 4,
+    "tn": 1344,
+    "fn": 88,
+    "precision": 0.993,
+    "recall": 0.865,
+    "f1": 0.9246
+  },
+  "five_class_macro_f1": 0.9347,
+  "classes": [
+    "Normal",
+    "Login failures",
+    "Directory latency",
+    "Certificate expiry",
+    "Directory outage"
+  ],
+  "confusion": [
+    [
+      1344,
+      4,
+      0,
+      0,
+      0
+    ],
+    [
+      66,
+      170,
+      0,
+      0,
+      0
+    ],
+    [
+      22,
+      11,
+      147,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      140,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      96
+    ]
+  ],
+  "routes": {
+    "normal": 1352,
+    "review": 150,
+    "supported": 476,
+    "watch": 22
+  }
+}

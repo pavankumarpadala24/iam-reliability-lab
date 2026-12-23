@@ -21,6 +21,8 @@ The verification container waits for startup, obtains short-lived Keycloak servi
 
 Stop the stack with `docker compose down`. PostgreSQL keeps its named volume. Keep the same .env file when restarting. The database, identity provider and verification client use the internal Docker network. Only the three web services bind to the host loopback interface. This development configuration uses internal HTTP, Keycloak development mode and anonymous local Grafana viewing. Keep it off public networks.
 
+See [AIOPS.md](AIOPS.md) for the authenticated model endpoints, Grafana decision counters and benchmark.
+
 ## What a restart and restore test establish
 
 ```sh

@@ -13,10 +13,22 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from ops.store import Store, Conflict
 from ops.triage import retrieve
+from monitor import Sample
+from ops.aiops import assess, replay_case
+from pydantic import ConfigDict
 from pydantic import BaseModel, Field
 
 ROLES = {"lab-observer":"viewer", "lab-operator":"operator", "lab-reviewer":"reviewer"}
 bearer = HTTPBearer(auto_error=False)
+
+
+class Telemetry(BaseModel):
+    model_config = ConfigDict(extra="forbid",strict=True)
+    failed: int = Field(ge=0,le=100,description="Failures per 100 login attempts")
+    latency: int = Field(ge=0,le=120000,description="Login p95 in milliseconds")
+    directory_ms: int = Field(ge=0,le=120000)
+    cert_days: int = Field(ge=-3650,le=3650)
+    ready: int = Field(ge=0,le=1)
 
 
 class Observation(BaseModel):
@@ -60,7 +72,7 @@ def build(store, verify):
         store.initialize()
         yield
 
-    app = FastAPI(title="IAM Lab • Incident review",version="2.0", lifespan=lifespan)
+    app = FastAPI(title="IAM Lab • Incident review",version="3.0", lifespan=lifespan)
     counts = Counter()
     lock = Lock()
 
@@ -116,6 +128,8 @@ def build(store, verify):
                  f"iamlab_http_seconds_total {snapshot['seconds']:.6f}"]
         for code in (200,401,403,404,409,503):
             lines.append(f'iamlab_responses_total{{code="{code}"}} {snapshot[code]}')
+        for decision in ("normal","review","watch","supported"):
+            lines.append(f'iamlab_aiops_total{{decision="{decision}"}} {snapshot[decision]}')
         if data is not None:
             for state in ("pending","acknowledged","reviewed"):
                 amount = sum(row["state"] == state for row in data)
@@ -129,6 +143,24 @@ def build(store, verify):
     @app.post("/triage")
     def triage(observation: Observation, user=Depends(identity)):
         return retrieve(observation.description)
+
+    def counted(result):
+        with lock:
+            counts[result["decision"]] += 1
+        return result
+
+    @app.post("/aiops/analyze")
+    def analyze(observation: Telemetry, user=Depends(identity)):
+        """Rank incident hypotheses from one observation. Never changes review state."""
+        return counted(assess(Sample(minute=0,**observation.model_dump())))
+
+    @app.get("/aiops/incidents/{case_id}")
+    def incident_explanation(case_id: str, user=Depends(identity)):
+        """Replay the opening observation of a synthetic case, without using its label."""
+        try:
+            return counted(replay_case(case_id))
+        except KeyError:
+            raise HTTPException(404,"Unknown replay case") from None
 
     @app.get("/audit")
     def audit(user=Depends(identity)):
