@@ -2,6 +2,8 @@
 
 **Optional infrastructure lab:** [Terraform provisioning, live WAL replication monitoring, Alertmanager and measured incident postmortems](INFRASTRUCTURE.md).
 
+**Optional PostgreSQL HA and backup recovery:** [Patroni, etcd quorum, automatic failover and logical restore drill](HA_RECOVERY.md).
+
 **Optional OCI/OKE lab:** [Cloud Terraform configuration, offline guardrail tests and deployment runbook](infra/oci-oke/README.md).
 
 **Can a directory recover without giving revoked users their access back?**

@@ -1,0 +1,33 @@
+name: IAM PostgreSQL HA and backup recovery
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start isolated three-node Patroni and etcd lab
+        run: bash scripts/start-ha.sh
+      - name: Crash the leader and verify automatic failover and restore
+        run: |
+          mkdir -p test-results/ha
+          set -o pipefail
+          python3 scripts/ha-recovery-drill.py | tee test-results/ha/drill.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iam-ha-recovery-evidence
+          path: test-results/ha/
+          if-no-files-found: ignore
+      - name: Diagnose failed lab
+        if: failure()
+        run: |
+          docker compose -f compose.ha.yml -p iam-ha-lab ps -a
+          docker compose -f compose.ha.yml -p iam-ha-lab logs --tail 60 etcd1 etcd2 etcd3 pg1 pg2 pg3 proxy restore || true
+      - name: Remove only disposable HA resources
+        if: always()
+        run: docker compose -f compose.ha.yml -p iam-ha-lab down -v
