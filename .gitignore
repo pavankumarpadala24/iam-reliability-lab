@@ -14,3 +14,4 @@ test-results/ha/
 
 .iam-pitr-private/
 test-results/pitr/
+test-results/trivy-iac/

@@ -84,3 +84,7 @@ See [Incident review and recovery procedure](RUNBOOK.md) for an operator walkthr
 ## Automated point-in-time recovery
 
 See [Ansible and PITR lab](PITR_ANSIBLE.md) for repeatable provisioning, physical backups, WAL archiving and timestamp-targeted recovery.
+
+## Infrastructure security audit
+
+See [Trivy configuration audit](TRIVY_IAC.md) for recorded Docker/OCI Terraform misconfiguration findings without cloud credentials or Terraform apply.
