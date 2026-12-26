@@ -1,0 +1,31 @@
+name: OCI OKE Terraform validation
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.5
+          terraform_wrapper: false
+      - name: Initialize and validate OCI configuration
+        run: |
+          terraform -chdir=infra/oci-oke init -backend=false -input=false
+          terraform -chdir=infra/oci-oke validate
+      - name: Mock-provider plan and guardrails (no OCI credentials or apply)
+        run: |
+          mkdir -p test-results/oci
+          set -o pipefail
+          terraform -chdir=infra/oci-oke test -no-color | tee test-results/oci/guardrails.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oci-oke-validation
+          path: test-results/oci/
+          if-no-files-found: ignore

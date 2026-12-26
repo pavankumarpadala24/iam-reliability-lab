@@ -2,6 +2,8 @@
 
 **Optional infrastructure lab:** [Terraform provisioning, live WAL replication monitoring, Alertmanager and measured incident postmortems](INFRASTRUCTURE.md).
 
+**Optional OCI/OKE lab:** [Cloud Terraform configuration, offline guardrail tests and deployment runbook](infra/oci-oke/README.md).
+
 **Can a directory recover without giving revoked users their access back?**
 
 This local Python project combines a synthetic identity service monitor with a SQLite recovery exercise. The dashboard shows how a service outage can trigger several alerts at once. The restore drill checks that recovery preserves authorization decisions, including changes made after the backup.
