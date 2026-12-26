@@ -1,0 +1,90 @@
+---
+- name: Read the selected Docker context
+  ansible.builtin.command:
+    argv: [docker, context, inspect]
+  register: docker_context
+  changed_when: false
+
+- name: Restrict automation to a local Unix Docker socket
+  ansible.builtin.assert:
+    that:
+      - (lookup('env', 'DOCKER_HOST') | default(((docker_context.stdout | from_json)[0].Endpoints.docker.Host), true)).startswith('unix://')
+    fail_msg: Refusing to deploy this local lab against a non-local Docker endpoint.
+
+- name: Ensure private local credentials directory exists
+  ansible.builtin.file:
+    path: "{{ pitr_private }}"
+    state: directory
+    mode: "0700"
+
+- name: Detect existing database password without reading it
+  ansible.builtin.stat:
+    path: "{{ pitr_private }}/db_password"
+    get_checksum: false
+  register: database_password
+
+- name: Generate independent password once
+  when: not database_password.stat.exists
+  no_log: true
+  block:
+    - name: Generate random credential
+      ansible.builtin.command:
+        argv: [openssl, rand, -hex, "24"]
+      register: generated_password
+      changed_when: false
+
+    - name: Persist only in private ignored directory
+      ansible.builtin.copy:
+        dest: "{{ pitr_private }}/db_password"
+        content: "{{ generated_password.stdout }}"
+        mode: "0444"
+        force: false
+
+- name: Validate credential exists and has content without exposing it
+  ansible.builtin.stat:
+    path: "{{ pitr_private }}/db_password"
+    get_checksum: false
+  register: private_file
+
+- name: Refuse empty credential or symlink
+  ansible.builtin.assert:
+    that:
+      - private_file.stat.isreg
+      - not private_file.stat.islnk
+      - private_file.stat.size > 0
+    fail_msg: "Existing secret is invalid; do not overwrite credentials for an initialized volume."
+
+- name: Converge dedicated Compose project
+  community.docker.docker_compose_v2:
+    project_src: "{{ pitr_repo }}"
+    project_name: iam-pitr-lab
+    files: [compose.pitr.yml]
+    state: present
+    pull: missing
+    wait: true
+    wait_timeout: 120
+
+- name: Verify PostgreSQL archiving enabled
+  ansible.builtin.command:
+    argv:
+      - docker
+      - compose
+      - -f
+      - "{{ pitr_repo }}/compose.pitr.yml"
+      - -p
+      - iam-pitr-lab
+      - exec
+      - -T
+      - primary
+      - psql
+      - -X
+      - -qAt
+      - -U
+      - postgres
+      - -d
+      - iam_pitr
+      - -c
+      - SHOW archive_mode;
+  register: archiving
+  changed_when: false
+  failed_when: archiving.stdout | trim != 'on'

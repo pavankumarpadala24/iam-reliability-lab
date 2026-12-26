@@ -80,3 +80,7 @@ The AWS files are configuration examples. Tests check JSON structure, metric nam
 ## Further reading
 
 See [Incident review and recovery procedure](RUNBOOK.md) for an operator walkthrough and [Practice exercises](PRACTICE.md) for experiments that change the outcome.
+
+## Automated point-in-time recovery
+
+See [Ansible and PITR lab](PITR_ANSIBLE.md) for repeatable provisioning, physical backups, WAL archiving and timestamp-targeted recovery.
