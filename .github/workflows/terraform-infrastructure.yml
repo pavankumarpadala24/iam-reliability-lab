@@ -1,0 +1,50 @@
+name: IAM Terraform replication and alerting lab
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  terraform-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.5
+          terraform_wrapper: false
+      - name: Generate local file credentials
+        run: bash scripts/prepare-terraform-lab.sh
+      - name: Terraform init and validate
+        run: |
+          terraform -chdir=infra/terraform init -input=false
+          terraform -chdir=infra/terraform fmt -recursive
+          terraform -chdir=infra/terraform validate
+      - name: Plan and apply local Docker infrastructure
+        run: |
+          terraform -chdir=infra/terraform plan -input=false -out=lab.tfplan
+          terraform -chdir=infra/terraform apply -input=false lab.tfplan
+      - name: Compare plan after apply
+        run: terraform -chdir=infra/terraform plan -input=false -detailed-exitcode
+      - name: Verify lag/disconnect alerts and write postmortems
+        run: |
+          mkdir -p test-results/terraform
+          set -o pipefail
+          python3 scripts/terraform-replication-drill.py | tee test-results/terraform/drill.txt
+      - name: Upload measured incident evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iam-terraform-incident-evidence
+          path: test-results/terraform/
+          if-no-files-found: ignore
+      - name: Inspect failed lab
+        if: failure()
+        run: |
+          for name in primary standby exporter prometheus alertmanager; do
+            docker logs --tail 50 "iam-infra-lab-$name" || true
+          done
+      - name: Destroy disposable Docker resources
+        if: always()
+        run: terraform -chdir=infra/terraform destroy -input=false -auto-approve

@@ -1,0 +1,25 @@
+groups:
+  - name: iam_replication
+    rules:
+      - alert: IAMReplicationLag
+        expr: iam_replication_lag_bytes > 16384 and iam_replication_connected == 1
+        for: 6s
+        labels:
+          severity: warning
+        annotations:
+          summary: "IAM standby WAL replay lag exceeds 16 KiB"
+          runbook: "Inspect receiver and replay status; do not promote a stale standby."
+      - alert: IAMReplicationDisconnected
+        expr: iam_replication_connected == 0 or iam_primary_up == 0 or iam_standby_up == 0
+        for: 8s
+        labels:
+          severity: critical
+        annotations:
+          summary: "IAM replication dependency unavailable"
+      - alert: IAMExporterDown
+        expr: up{job="iam_replication"} == 0
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "IAM replication exporter unavailable"
