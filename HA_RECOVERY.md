@@ -43,7 +43,9 @@ and ambiguous commits using idempotent operations.
 
 The drill:
 1. Writes 2,000 synthetic revocation events through HAProxy and records
-   the acknowledged count and deterministic payload digest.
+   the acknowledged count and deterministic payload digest. Confirms the
+   DCS-authorized synchronous standby is registered and has replayed the exact
+   data before injecting a crash.
 2. Abruptly stops the elected leader with SIGKILL. Does not issue a manual
    promote or switchover. Observes a different leader, validates every
    acknowledged event and writes a new idempotent marker through HAProxy.

@@ -67,6 +67,20 @@ def primary(exclude=None):
         return leaders[0]
     return False
 
+def sync_state():
+    raw = compose("exec", "-T", "etcd1", "/usr/local/bin/etcdctl", "--endpoints=http://127.0.0.1:2379",
+                  "get", "/service/iam-ha/sync", "--print-value-only").decode().strip()
+    return json.loads(raw) if raw else {}
+
+def eligible_sync(leader):
+    state = sync_state()
+    if state.get("leader") != leader:
+        return False
+    elected = set((state.get("sync_standby") or "").split(","))
+    actual = set(sql("proxy", "SELECT application_name FROM pg_stat_replication WHERE state='streaming' AND sync_state='sync';", "postgres").splitlines())
+    candidates = (elected & actual) - {leader}
+    return sorted(candidates) if candidates else False
+
 def healthy():
     leader = primary()
     if not leader:
@@ -79,7 +93,7 @@ def healthy():
     if sql("proxy", "SELECT pg_is_in_recovery();", "postgres") != "f":
         return False
     sync = sql("proxy", "SELECT count(*) FILTER (WHERE state='streaming') || '|' || count(*) FILTER (WHERE state='streaming' AND sync_state IN ('sync','quorum')) FROM pg_stat_replication;", "postgres")
-    return leader if sync == "2|1" else False
+    return leader if sync == "2|1" and eligible_sync(leader) else False
 
 def fingerprint(host, db, where=""):
     # IDs and payloads, not just row count, must be identical.
@@ -107,7 +121,18 @@ def main():
     insert(1, ROW_COUNT)
     before = fingerprint("proxy", DB, where)
     assert before["count"] == ROW_COUNT
-    print(f"PASS: three Patroni nodes, synchronous replication, writer routed to {start_leader}", flush=True)
+    def acknowledged_on_elected_standby():
+        if primary() != start_leader:
+            raise AssertionError("Leader changed before planned crash")
+        candidates = eligible_sync(start_leader)
+        if candidates and all(fingerprint(node, DB, where) == before for node in candidates):
+            return candidates
+        return False
+    candidates = wait_for(acknowledged_on_elected_standby, "DCS-authorized synchronous standby replayed exact committed data", timeout=90)
+    # Ensure the DCS sync registration remains valid through a full HA loop.
+    time.sleep(6)
+    candidates = wait_for(acknowledged_on_elected_standby, "synchronous standby confirmed after HA loop", timeout=30)
+    print(f"PASS: three Patroni nodes, synchronous replication, writer routed to {start_leader}; DCS-eligible standby {','.join(candidates)} has exact data", flush=True)
 
     # Explicitly crash the old leader (not a graceful/manual promotion).
     # It is stopped before a new leader can be observed; this is not a partition test.
@@ -116,7 +141,11 @@ def main():
     try:
         compose("kill", "-s", "SIGKILL", start_leader)
         stopped = True
-        successor = wait_for(lambda: primary(exclude=start_leader), "automatic new leader election", timeout=120)
+        try:
+            successor = wait_for(lambda: primary(exclude=start_leader), "automatic new leader election", timeout=90)
+        except AssertionError:
+            print("DCS sync state:", sync_state(), "Patroni roles:", roles(), flush=True)
+            raise
         def recovered_read():
             return sql("proxy", "SELECT pg_is_in_recovery();") == "f" and fingerprint("proxy", DB, where) == before
         wait_for(recovered_read, "proxy routed to new primary with exact acknowledged data")
