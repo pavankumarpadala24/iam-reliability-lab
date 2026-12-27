@@ -10,6 +10,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Test read-only OCI discovery helper (mock responses only)
+        run: python3 -m unittest discover -s scripts -p test_oci_preflight.py -v
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.10.5
