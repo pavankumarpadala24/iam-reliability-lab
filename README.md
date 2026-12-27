@@ -1,5 +1,9 @@
 # IAM Reliability Lab
 
+**IAM Reliability Lab is a local identity and access management, SRE and infrastructure automation portfolio project.** It combines authenticated incident review, telemetry, synthetic authorization/revocation recovery, automated infrastructure provisioning, PostgreSQL high availability, backup/PITR drills and a bounded AIOps simulation.
+
+[Skills](#skills-demonstrated) · [Measured results](#measured-results) · [Incident review service](#run-the-incident-review-service) · [Offline lab](#run-the-offline-lab)
+
 **Optional infrastructure lab:** [Terraform provisioning, live WAL replication monitoring, Alertmanager and measured incident postmortems](INFRASTRUCTURE.md).
 
 **Optional PostgreSQL HA and backup recovery:** [Patroni, etcd quorum, automatic failover and logical restore drill](HA_RECOVERY.md).
@@ -9,6 +13,35 @@
 **Can a directory recover without giving revoked users their access back?**
 
 This local Python project combines a synthetic identity service monitor with a SQLite recovery exercise. The dashboard shows how a service outage can trigger several alerts at once. The restore drill checks that recovery preserves authorization decisions, including changes made after the backup.
+
+## Skills demonstrated
+
+| Area | Code and operator evidence |
+| --- | --- |
+| IAM and application security | Python, FastAPI, Keycloak/OIDC, role/team authorization, separate service identities, audit history, revocation-safe recovery ([service](SERVICE.md), [offline lab](RUNBOOK.md)). |
+| SRE and incident response | Synthetic login latency/failure/certificate monitoring, readiness, alert grouping, runbooks, [measured incident postmortems](INFRASTRUCTURE.md), AIOps classifier with explicit false negatives and human review ([AIOPS](AIOPS.md)). |
+| Observability | Prometheus, Grafana, Alertmanager firing/resolved notifications, PostgreSQL WAL lag and streaming health ([infrastructure](INFRASTRUCTURE.md)). |
+| Infrastructure as code | Terraform Docker provider, repeatable local apply/plan/destroy, pinned providers, private file credentials; [OCI VCN/OKE configuration and offline mock-plan guardrails](infra/oci-oke/README.md). OCI has not been deployed. |
+| Database reliability and HA | PostgreSQL, synchronous physical replication, Patroni automatic failover, three-member etcd quorum, HAProxy writer routing, acknowledged event checks, former-primary rejoin, verified logical restore ([HA drill](HA_RECOVERY.md)). |
+| Configuration management and disaster recovery | Ansible idempotent provisioning, pg_verifybackup, physical base backup, WAL archiving and timestamp-targeted PostgreSQL point-in-time recovery ([PITR](PITR_ANSIBLE.md)). |
+| DevSecOps and automation | Docker Compose, GitHub Actions, Trivy IaC scans of local/OCI Terraform with private runtime material excluded ([audit](TRIVY_IAC.md)). |
+
+## Measured results
+
+All values are from synthetic local/CI exercises, not a real IAM service, production SLA, off-site recovery or cloud deployment.
+
+| Exercise | Verified result | Evidence |
+| --- | --- | --- |
+| Terraform and replication monitoring | Applied 12 local resources; subsequent plan converged with no changes; 2,000 revocation events matched after replay; lag/disconnection alerts fired and resolved | [CI and generated postmortems](https://github.com/pavankumarpadala24/iam-reliability-lab/actions/runs/51943035622) |
+| Automatic PostgreSQL failover | Local pg2 → pg1 in 19.73s, all 2,000 acknowledged events retained; former primary rejoined as replica; 4,003 backup rows restored with matched checksum and later write excluded | Operator-reported local drill; [independent passing CI](https://github.com/pavankumarpadala24/iam-reliability-lab/actions/runs/51949704372) |
+| Ansible and PITR | Second provisioning run changed=0; verified physical backup; recovered 1,500 matching rows including 500 post-backup events before deletion, excluded later marker, source unchanged | [Passing PITR CI](https://github.com/pavankumarpadala24/iam-reliability-lab/actions/runs/51952729945) |
+| OCI/OKE configuration | Terraform validation and three mock guardrail plans passed; **no cloud apply performed** | [OCI validation CI](https://github.com/pavankumarpadala24/iam-reliability-lab/actions/runs/51956093203) |
+| Trivy Terraform configuration audit | 56 evaluated checks passed (38 local, 18 OCI); zero detected HIGH/CRITICAL failures in evaluated rules; OCI-specific coverage limited | [Passing Trivy CI](https://github.com/pavankumarpadala24/iam-reliability-lab/actions/runs/51956093375) |
+| Regression suite | All six pull-request workflows passed at tested commit `ee275bd6a1f0` | [IAM checks](https://github.com/pavankumarpadala24/iam-reliability-lab/actions/runs/51956093315) · [Terraform replication](https://github.com/pavankumarpadala24/iam-reliability-lab/actions/runs/51956093202) · [HA/backup](https://github.com/pavankumarpadala24/iam-reliability-lab/actions/runs/51956093252) · [Ansible/PITR](https://github.com/pavankumarpadala24/iam-reliability-lab/actions/runs/51956093198) · [OCI validation](https://github.com/pavankumarpadala24/iam-reliability-lab/actions/runs/51956093203) · [Trivy IaC](https://github.com/pavankumarpadala24/iam-reliability-lab/actions/runs/51956093375) |
+
+**Portfolio companion:** [BankFlow](https://github.com/pavankumarpadala24/BankFlow) demonstrates transactional APIs, resilience, Kubernetes/Helm/HPA, Vault, Argo CD, OpenTelemetry/Jaeger, Trivy security gating and load testing. The repositories are independent local labs.
+
+**Scope:** HA and PITR use one local Docker host and synthetic data. There is no off-site backup, cross-region failover, production on-call/SLA or live OCI/OKE deployment claim. On memory-constrained laptops, stop unused lab containers without deleting volumes before starting another lab.
 
 ## Explore AI-assisted incident triage
 
