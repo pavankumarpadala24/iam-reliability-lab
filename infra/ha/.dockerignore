@@ -1,0 +1,4 @@
+*
+!Dockerfile
+!patroni.yml
+!start-patroni.sh

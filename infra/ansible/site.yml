@@ -1,0 +1,9 @@
+---
+- name: Configure isolated PostgreSQL PITR lab on this local Docker host
+  hosts: localhost
+  gather_facts: false
+  vars:
+    pitr_repo: "{{ (playbook_dir + '/../..') | realpath }}"
+    pitr_private: "{{ pitr_repo }}/.iam-pitr-private"
+  roles:
+    - pitr_lab

@@ -1,0 +1,38 @@
+# Independent physical backup/WAL archive lab; no existing HA volumes are used.
+services:
+  primary:
+    image: postgres:16-bookworm
+    entrypoint: ["/bin/bash", "/lab/start-primary.sh"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: iam_pitr
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+      PGDATA: /var/lib/postgresql/data/pgdata
+    secrets: [db_password]
+    volumes:
+      - primary:/var/lib/postgresql/data
+      - archive:/archive
+      - backups:/backups
+      - ./infra/pitr:/lab:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d iam_pitr"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+  restore:
+    image: postgres:16-bookworm
+    profiles: ["restore"]
+    entrypoint: ["/bin/bash", "/lab/start-restore.sh"]
+    network_mode: none
+    volumes:
+      - archive:/archive:ro
+      - backups:/backups:ro
+      - restored:/restored
+      - ./infra/pitr:/lab:ro
+volumes:
+  primary:
+  archive:
+  backups:
+  restored:
+secrets:
+  db_password: {file: .iam-pitr-private/db_password}

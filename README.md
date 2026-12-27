@@ -1,5 +1,11 @@
 # IAM Reliability Lab
 
+**Optional infrastructure lab:** [Terraform provisioning, live WAL replication monitoring, Alertmanager and measured incident postmortems](INFRASTRUCTURE.md).
+
+**Optional PostgreSQL HA and backup recovery:** [Patroni, etcd quorum, automatic failover and logical restore drill](HA_RECOVERY.md).
+
+**Optional OCI/OKE lab:** [Cloud Terraform configuration, offline guardrail tests and deployment runbook](infra/oci-oke/README.md).
+
 **Can a directory recover without giving revoked users their access back?**
 
 This local Python project combines a synthetic identity service monitor with a SQLite recovery exercise. The dashboard shows how a service outage can trigger several alerts at once. The restore drill checks that recovery preserves authorization decisions, including changes made after the backup.
@@ -74,3 +80,11 @@ The AWS files are configuration examples. Tests check JSON structure, metric nam
 ## Further reading
 
 See [Incident review and recovery procedure](RUNBOOK.md) for an operator walkthrough and [Practice exercises](PRACTICE.md) for experiments that change the outcome.
+
+## Automated point-in-time recovery
+
+See [Ansible and PITR lab](PITR_ANSIBLE.md) for repeatable provisioning, physical backups, WAL archiving and timestamp-targeted recovery.
+
+## Infrastructure security audit
+
+See [Trivy configuration audit](TRIVY_IAC.md) for recorded Docker/OCI Terraform misconfiguration findings without cloud credentials or Terraform apply.

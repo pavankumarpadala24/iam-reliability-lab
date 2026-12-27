@@ -1,0 +1,36 @@
+name: IAM Terraform Trivy configuration audit
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  iac-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned checksum-verified Trivy
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          base=https://github.com/aquasecurity/trivy/releases/download/v0.77.0
+          curl --fail --silent --show-error --location "$base/trivy_0.77.0_checksums.txt" -o trivy_0.77.0_checksums.txt
+          echo "8bae635124385ea8e63dfbf5308ea30df8de6326a01be38368360b67de65977a  trivy_0.77.0_checksums.txt" | sha256sum -c -
+          curl --fail --silent --show-error --location "$base/trivy_0.77.0_Linux-64bit.tar.gz" -o trivy_0.77.0_Linux-64bit.tar.gz
+          grep ' trivy_0.77.0_Linux-64bit.tar.gz$' trivy_0.77.0_checksums.txt | sha256sum -c -
+          tar -xzf trivy_0.77.0_Linux-64bit.tar.gz trivy
+          mkdir -p "$RUNNER_TEMP/trivy-bin"
+          mv trivy "$RUNNER_TEMP/trivy-bin/"
+          echo "$RUNNER_TEMP/trivy-bin" >> "$GITHUB_PATH"
+      - name: Scan committed Terraform configurations without applying
+        run: python3 scripts/trivy-iac.py
+      - name: Upload sanitized audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iam-trivy-iac
+          path: test-results/trivy-iac/
+          if-no-files-found: ignore

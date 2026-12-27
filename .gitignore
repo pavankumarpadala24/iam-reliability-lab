@@ -6,3 +6,12 @@ __pycache__/
 
 .env
 .env.*
+
+# Independent HA lab credentials and synthetic backups
+.iam-ha-private/
+.iam-ha-private.tmp.*/
+test-results/ha/
+
+.iam-pitr-private/
+test-results/pitr/
+test-results/trivy-iac/

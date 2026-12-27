@@ -1,0 +1,10 @@
+# Replace all placeholders with values verified in your own region/account.
+# This file is an example, never a real credential store.
+region               = "REPLACE_REGION"
+compartment_id       = "ocid1.compartment.REPLACE"
+availability_domains = ["REPLACE_AD"]
+kubernetes_version   = "v1.32.1" # illustrative, discover currently supported version
+node_image_id        = "ocid1.image.REPLACE"
+admin_cidr           = "192.0.2.1/32" # documentation-only address; replace
+node_count           = 2
+allow_cloud_resources = false
